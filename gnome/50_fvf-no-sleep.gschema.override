@@ -1,0 +1,5 @@
+# Fedora-V Force: sleep is turned off (fvf-system-defaults), so GNOME should
+# not try to suspend on idle either.
+[org.gnome.settings-daemon.plugins.power]
+sleep-inactive-ac-type='nothing'
+sleep-inactive-battery-type='nothing'

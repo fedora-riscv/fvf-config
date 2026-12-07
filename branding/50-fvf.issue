@@ -1,0 +1,11 @@
+Welcome to the Fedora-V Force disk image
+https://www.fedoravforce.org
+
+If DNS isn't working, try editing '/etc/resolv.conf' or using 'resolvctl'.
+
+For updates and latest information read:
+https://images.fedoravforce.org
+
+Fedora RISC-V
+-------------
+

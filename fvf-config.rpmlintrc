@@ -1,0 +1,2 @@
+# product and tool names (dnf, koji, openkoji, riscv, gschema, ...)
+addFilter("spelling-error")

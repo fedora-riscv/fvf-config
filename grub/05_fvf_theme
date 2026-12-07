@@ -1,0 +1,53 @@
+#! /bin/sh
+set -e
+
+# Turn on the Fedora-V Force GRUB theme (grub2-fedoravforce-theme).
+#
+# Installed by grub2-fedoravforce-theme-enable. It does not touch
+# /etc/default/grub: when GRUB_THEME is set there, 00_header loads that theme
+# and this script does nothing. Remove the package and run grub2-mkconfig
+# again to go back to the plain menu.
+#
+# The steps below are the GRUB_THEME branch of 00_header.
+
+prefix="/usr"
+exec_prefix="/usr"
+datarootdir="/usr/share"
+: "${pkgdatadir:=${datarootdir}/grub}"
+
+. "$pkgdatadir/grub-mkconfig_lib"
+
+fvf_theme="/boot/grub2/themes/fedoravforce/theme.txt"
+
+# An administrator's own theme wins.
+[ -z "$GRUB_THEME" ] || exit 0
+
+# Themes only draw on gfxterm. Fedora's grub2-mkconfig uses gfxterm when
+# GRUB_TERMINAL_OUTPUT is empty and exports the resulting value.
+case " ${GRUB_TERMINAL_OUTPUT} " in
+  *" gfxterm "*) ;;
+  *) exit 0 ;;
+esac
+
+[ -f "$fvf_theme" ] && is_path_readable_by_grub "$fvf_theme" || exit 0
+
+echo "Found theme: $fvf_theme" >&2
+
+prepare_grub_to_access_device `${grub_probe} --target=device "$fvf_theme"`
+
+themedir="`dirname "$fvf_theme"`"
+cat << EOF
+insmod gfxmenu
+EOF
+for x in "$themedir"/*.pf2; do
+  if [ -f "$x" ]; then
+    cat << EOF
+loadfont (\$root)`make_system_path_relative_to_its_root "$x"`
+EOF
+  fi
+done
+cat << EOF
+insmod png
+set theme=(\$root)`make_system_path_relative_to_its_root "$fvf_theme"`
+export theme
+EOF
